@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SVG Drawing Tool</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a, #020617);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+/* ===== CONTROLS ===== */
+.controls {
+    margin-bottom: 15px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+button, input[type="color"] {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button {
+    background: #38bdf8;
+    color: black;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+/* ===== SVG CANVAS ===== */
+svg {
+    width: 90vw;
+    height: 70vh;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+}
+</style>
+</head>
+
+<body>
+
+<h1>SVG Drawing Tool</h1>
+
+<div class="controls">
+    <label>Color:</label>
+    <input type="color" id="colorPicker" value="#38bdf8">
+    <button id="undoBtn">Undo</button>
+    <button id="clearBtn">Clear</button>
+</div>
+
+<!-- SVG CANVAS -->
+<svg id="canvas"></svg>
+
+<script>
+const svg = document.getElementById("canvas");
+const colorPicker = document.getElementById("colorPicker");
+const undoBtn = document.getElementById("undoBtn");
+const clearBtn = document.getElementById("clearBtn");
+
+let startX, startY;
+let currentRect = null;
+let shapes = [];
+
+// Mouse Down
+svg.addEventListener("mousedown", (e) => {
+    startX = e.offsetX;
+    startY = e.offsetY;
+
+    currentRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    currentRect.setAttribute("x", startX);
+    currentRect.setAttribute("y", startY);
+    currentRect.setAttribute("width", 0);
+    currentRect.setAttribute("height", 0);
+    currentRect.setAttribute("fill", colorPicker.value);
+    currentRect.setAttribute("opacity", "0.8");
+
+    svg.appendChild(currentRect);
+});
+
+// Mouse Move
+svg.addEventListener("mousemove", (e) => {
+    if (!currentRect) return;
+
+    const width = e.offsetX - startX;
+    const height = e.offsetY - startY;
+
+    currentRect.setAttribute("width", Math.abs(width));
+    currentRect.setAttribute("height", Math.abs(height));
+    currentRect.setAttribute("x", width < 0 ? e.offsetX : startX);
+    currentRect.setAttribute("y", height < 0 ? e.offsetY : startY);
+});
+
+// Mouse Up
+svg.addEventListener("mouseup", () => {
+    if (currentRect) {
+        shapes.push(currentRect);
+        currentRect = null;
+    }
+});
+
+// Undo last shape
+undoBtn.addEventListener("click", () => {
+    const last = shapes.pop();
+    if (last) svg.removeChild(last);
+});
+
+// Clear canvas
+clearBtn.addEventListener("click", () => {
+    shapes.forEach(shape => svg.removeChild(shape));
+    shapes = [];
+});
+</script>
+
+</body>
+</html>
